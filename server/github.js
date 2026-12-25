@@ -73,6 +73,18 @@ export async function fetchMergedExternalPrs(login) {
   };
 }
 
+/** Public repositories owned by `login` that accept issues, most recently pushed first. */
+export async function fetchUserRepos(login) {
+  const { status, body } = await gh(`/users/${encodeURIComponent(login)}/repos?per_page=100&sort=pushed&type=owner`);
+  if (status === 404) throw new GitHubError('not_found', 'No such GitHub user');
+  if (status !== 200 || !Array.isArray(body)) {
+    throw new GitHubError('upstream', `Unexpected GitHub response (${status})`);
+  }
+  return body
+    .filter((r) => r && r.has_issues && !r.archived && !r.disabled && typeof r.full_name === 'string')
+    .map((r) => r.full_name);
+}
+
 /**
  * Reads a public issue. Uses the core API; if that bucket is exhausted it falls
  * back to the search bucket, which can only confirm issues authored by `login`.

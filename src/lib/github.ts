@@ -65,6 +65,19 @@ export async function fetchScoreInBrowser(login: string): Promise<ScoreResponse>
 
 /** Public repositories owned by `login` that accept issues, most recently pushed first. */
 export async function fetchIssueRepos(login: string): Promise<string[]> {
+  // Ask our server first (it has its own GitHub budget and optional token), and only
+  // fall back to calling GitHub from this browser if the server can't answer.
+  try {
+    const res = await fetch(`/api/repos?username=${encodeURIComponent(login)}`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (res.ok) {
+      const body = (await res.json()) as { repos?: unknown };
+      if (Array.isArray(body.repos)) return body.repos.filter((r): r is string => typeof r === 'string');
+    }
+  } catch {
+    // fall through to GitHub in the browser
+  }
   const res = await gh(`/users/${encodeURIComponent(login)}/repos?per_page=100&sort=pushed&type=owner`);
   if (!res.ok) throw new ApiError(res.status, 'github_unavailable', 'Couldn\u2019t list repositories.');
   const body = (await res.json()) as { full_name: string; has_issues: boolean; archived: boolean; disabled: boolean }[];
