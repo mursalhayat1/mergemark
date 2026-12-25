@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f5f1e8;
+  --color-paper-deep: #ece6d8;
+  --color-card: #fffdf8;
+  --color-ink: #17262b;
+  --color-ink-soft: #33444a;
+  --color-muted: #586469;
+  --color-rule: #d8d0bf;
+  --color-rule-soft: #e7e0d1;
+  --color-seal: #b3301d;
+  --color-seal-deep: #8f2415;
+  --color-seal-wash: #f8e6e1;
+  --color-brass: #a98b4d;
+  --color-brass-deep: #76602c;
+  --color-verified: #1d6a4a;
+  --color-verified-wash: #e2f0e8;
+  --color-caution: #7d5200;
+  --color-caution-wash: #f8ecd0;
+
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(60rem 30rem at 88% -8rem, rgb(169 139 77 / 0.14), transparent 70%),
+      radial-gradient(46rem 26rem at -12% 12rem, rgb(179 48 29 / 0.05), transparent 70%);
+    background-repeat: no-repeat;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-seal);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(179 48 29 / 0.18);
+  }
+
+  button,
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  a,
+  button,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .certificate {
+    box-shadow:
+      0 1px 0 rgb(23 38 43 / 0.04),
+      0 2px 6px rgb(23 38 43 / 0.06),
+      0 26px 50px -26px rgb(23 38 43 / 0.32);
+  }
+
+  .specimen-mark {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    user-select: none;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: clamp(2.2rem, 11vw, 7.5rem);
+    letter-spacing: 0.3em;
+    padding-left: 0.3em;
+    color: rgb(179 48 29 / 0.1);
+    transform: rotate(-18deg);
+  }
+
+  .void-mark {
+    font-size: clamp(1.5rem, 7.5vw, 5.25rem);
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
+    color: rgb(23 38 43 / 0.2);
+  }
+
+  /* The seal before verification has passed: present, but not yet inked. */
+  .unsealed {
+    filter: grayscale(1);
+    opacity: 0.45;
+    transform: rotate(-4deg);
+  }
+
+  .skeleton {
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--color-rule-soft) 25%, #f4efe4 50%, var(--color-rule-soft) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  .stamp {
+    animation: stamp 0.55s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+    animation-delay: 200ms;
+  }
+
+  .bar-fill {
+    transform-origin: left center;
+    animation: grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes stamp {
+  from { opacity: 0; transform: scale(1.35) rotate(-10deg); }
+  to { opacity: 1; transform: scale(1) rotate(-4deg); }
+}
+
+@keyframes grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise, .bar-fill, .skeleton { animation: none !important; }
+  .stamp { animation: none !important; transform: rotate(-4deg); }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  .certificate { box-shadow: none !important; break-inside: avoid; }
+  .rise, .stamp, .bar-fill { animation: none !important; }
+  .stamp { transform: rotate(-4deg); }
+}
